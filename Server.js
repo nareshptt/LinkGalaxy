@@ -20,6 +20,11 @@ app.use(express.urlencoded({
     limit: "10kb"
 }));
 
+// Health Check
+app.get("/health", (req, res) => {
+    res.status(200).send("LinkGalaxy is running!");
+});
+
 // Validate Game URL
 function isValidGameURL(value) {
     try {
@@ -40,11 +45,9 @@ function isValidGameURL(value) {
 app.get("/", async (req, res) => {
     try {
         const games = await Game.find().sort({ createdAt: -1 });
-
         res.render("index", { games });
-
     } catch (error) {
-        console.error(error);
+        console.error("Home Page Error:", error);
         res.status(500).send("Unable to load games");
     }
 });
@@ -60,9 +63,8 @@ app.get("/admin", async (req, res) => {
             success: null,
             formData: { name: "", link: "" }
         });
-
     } catch (error) {
-        console.error(error);
+        console.error("Admin Page Error:", error);
         res.status(500).send("Unable to load admin page");
     }
 });
@@ -71,20 +73,22 @@ app.get("/admin", async (req, res) => {
 app.post("/admin/add-game", async (req, res) => {
     const { name, link } = req.body;
 
+    const cleanName =
+        typeof name === "string" ? name.trim() : "";
+
+    const cleanLink =
+        typeof link === "string" ? link.trim() : "";
+
     let error = null;
 
-    const cleanName = typeof name === "string" ? name.trim() : "";
-    const cleanLink = typeof link === "string" ? link.trim() : "";
-
-    // Name validation
     if (cleanName.length < 2) {
         error = "Game name must contain at least 2 characters.";
     } else if (cleanName.length > 50) {
         error = "Game name cannot exceed 50 characters.";
-    }
-
-    // URL validation
-    else if (cleanLink.length > 2048 || !isValidGameURL(cleanLink)) {
+    } else if (
+        cleanLink.length > 2048 ||
+        !isValidGameURL(cleanLink)
+    ) {
         error = "Please enter a valid HTTP or HTTPS game URL.";
     }
 
@@ -110,7 +114,7 @@ app.post("/admin/add-game", async (req, res) => {
 
         const games = await Game.find().sort({ createdAt: -1 });
 
-        res.status(400).render("admin", {
+        return res.status(400).render("admin", {
             games,
             error,
             success: null,
@@ -121,19 +125,24 @@ app.post("/admin/add-game", async (req, res) => {
         });
 
     } catch (err) {
-        console.error(err);
+        console.error("Add Game Error:", err);
 
-        const games = await Game.find().sort({ createdAt: -1 });
+        try {
+            const games = await Game.find().sort({ createdAt: -1 });
 
-        res.status(500).render("admin", {
-            games,
-            error: "Something went wrong. Please try again.",
-            success: null,
-            formData: {
-                name: cleanName,
-                link: cleanLink
-            }
-        });
+            return res.status(500).render("admin", {
+                games,
+                error: "Something went wrong. Please try again.",
+                success: null,
+                formData: {
+                    name: cleanName,
+                    link: cleanLink
+                }
+            });
+        } catch (dbError) {
+            console.error("Database Error:", dbError);
+            return res.status(500).send("Database unavailable");
+        }
     }
 });
 
@@ -152,10 +161,10 @@ app.post("/admin/delete-game/:id", async (req, res) => {
             return res.status(404).send("Game not found");
         }
 
-        res.redirect("/admin?deleted=1");
+        return res.redirect("/admin?deleted=1");
 
     } catch (error) {
-        console.error(error);
+        console.error("Delete Game Error:", error);
         res.status(500).send("Unable to delete game");
     }
 });
@@ -164,19 +173,19 @@ app.post("/admin/delete-game/:id", async (req, res) => {
 async function startServer() {
     try {
         if (!process.env.MONGO_URI) {
-            throw new Error("MONGO_URI is missing in .env");
+            throw new Error("MONGO_URI is missing in environment variables");
         }
 
         await mongoose.connect(process.env.MONGO_URI);
 
         console.log("MongoDB Connected Successfully!");
 
-        app.listen(PORT, () => {
-            console.log(`LinkGalaxy running at http://localhost:${PORT}`);
+        app.listen(PORT, "0.0.0.0", () => {
+            console.log(`LinkGalaxy server running on port ${PORT}`);
         });
 
     } catch (error) {
-        console.error("Server Error:", error.message);
+        console.error("Server Startup Error:", error.message);
         process.exit(1);
     }
 }
