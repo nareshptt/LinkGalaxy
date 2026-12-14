@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LinkGalaxy | Admin Dashboard</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body class="admin-body">
+
+    <nav class="navbar">
+        <a href="/" class="brand">Link<span>Galaxy</span></a>
+        <a href="/" class="nav-link">View Website ↗</a>
+    </nav>
+
+    <main class="dashboard">
+
+        <div class="page-heading">
+            <div>
+                <span class="eyebrow">CONTROL CENTER</span>
+                <h1>Admin Dashboard</h1>
+                <p>Manage your gaming collection.</p>
+            </div>
+
+            <div class="admin-avatar">A</div>
+        </div>
+
+        <!-- STATISTICS -->
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <span>Total Games</span>
+                <h2><%= games.length %></h2>
+                <small>Games in database</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Platform Status</span>
+                <h2 class="online">● Online</h2>
+                <small>Admin dashboard active</small>
+            </div>
+
+        </div>
+
+        <!-- ADD GAME FORM -->
+
+        <section class="panel">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">NEW ENTRY</span>
+                    <h2>Add New Game</h2>
+                </div>
+                <span class="section-icon">＋</span>
+            </div>
+
+            <% if (error) { %>
+                <div class="alert alert-error">
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <% if (success || (typeof queryAdded !== 'undefined')) { %>
+                <div class="alert alert-success">
+                    Game added successfully!
+                </div>
+            <% } %>
+
+            <form action="/admin/add-game"
+                  method="POST"
+                  id="gameForm">
+
+                <label for="gameName">Game Name</label>
+
+                <input
+                    type="text"
+                    id="gameName"
+                    name="name"
+                    placeholder="Example: Slither.io"
+                    minlength="2"
+                    maxlength="50"
+                    value="<%= formData.name %>"
+                    required
+                >
+
+                <label for="gameLink">Game URL</label>
+
+                <input
+                    type="url"
+                    id="gameLink"
+                    name="link"
+                    placeholder="https://example.com"
+                    maxlength="2048"
+                    value="<%= formData.link %>"
+                    required
+                >
+
+                <small class="input-hint">
+                    Enter a valid HTTP or HTTPS game URL.
+                </small>
+
+                <button type="submit" class="primary-btn">
+                    + Add Game
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- GAME MANAGEMENT -->
+
+        <section class="panel">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">LIBRARY</span>
+                    <h2>Manage Games</h2>
+                </div>
+
+                <span class="count-badge">
+                    <%= games.length %> Games
+                </span>
+            </div>
+
+            <% if (games.length === 0) { %>
+
+                <div class="empty-state">
+                    <div class="empty-icon">🎮</div>
+                    <h3>No games added yet</h3>
+                    <p>Add your first game using the form above.</p>
+                </div>
+
+            <% } %>
+
+            <% games.forEach(game => { %>
+
+                <div class="admin-game-card">
+
+                    <div class="game-icon">🎮</div>
+
+                    <div class="game-details">
+                        <h3><%= game.name %></h3>
+                        <p><%= game.link %></p>
+                    </div>
+
+                    <div class="game-actions">
+
+                        <a href="<%= game.link %>"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="view-btn">
+                            View
+                        </a>
+
+                        <form
+                            action="/admin/delete-game/<%= game._id %>"
+                            method="POST"
+                            onsubmit="return confirm('Delete <%= game.name.replace(/'/g, '\\&#39;') %>? This cannot be undone.');">
+
+                            <button type="submit"
+                                    class="delete-btn">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            <% }) %>
+
+        </section>
+
+        <footer class="footer">
+            © 2026 LinkGalaxy. Admin Dashboard.
+        </footer>
+
+    </main>
+
+    <script>
+        const gameForm = document.getElementById("gameForm");
+
+        gameForm.addEventListener("submit", function(event) {
+            const name = document.getElementById("gameName").value.trim();
+            const link = document.getElementById("gameLink").value.trim();
+
+            if (name.length < 2 || name.length > 50) {
+                event.preventDefault();
+                alert("Game name must be between 2 and 50 characters.");
+                return;
+            }
+
+            try {
+                const url = new URL(link);
+
+                if (!["http:", "https:"].includes(url.protocol) ||
+                    !url.hostname ||
+                    url.username ||
+                    url.password) {
+                    throw new Error("Invalid URL");
+                }
+
+            } catch {
+                event.preventDefault();
+                alert("Please enter a valid HTTP or HTTPS game URL.");
+            }
+        });
+
+        const params = new URLSearchParams(window.location.search);
+
+        if (params.get("added") === "1") {
+            const message = document.createElement("div");
+            message.className = "alert alert-success";
+            message.textContent = "Game added successfully!";
+            gameForm.parentElement.insertBefore(message, gameForm);
+        }
+
+        if (params.get("deleted") === "1") {
+            const message = document.createElement("div");
+            message.className = "alert alert-success";
+            message.textContent = "Game deleted successfully!";
+            gameForm.parentElement.insertBefore(message, gameForm);
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LinkGalaxy | Discover Games</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body class="user-body">
+
+    <nav class="navbar">
+        <a href="/" class="brand">Link<span>Galaxy</span></a>
+        <a href="#games" class="nav-link">Explore Games ↓</a>
+    </nav>
+
+    <section class="hero">
+
+        <span class="hero-label">YOUR GAMING DESTINATION</span>
+
+        <h1>Discover. Play.<br><span>Enjoy.</span></h1>
+
+        <p>
+            Explore your favorite online games.
+            Everything you love, all in one place.
+        </p>
+
+        <a href="#games" class="hero-btn">Explore Games →</a>
+
+    </section>
+
+    <main class="user-container" id="games">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">GAME COLLECTION</span>
+                <h2>Explore Games</h2>
+            </div>
+
+            <span class="count-badge">
+                <%= games.length %> Games
+            </span>
+        </div>
+
+        <% if (games.length === 0) { %>
+
+            <div class="empty-state">
+                <div class="empty-icon">🎮</div>
+                <h3>No games available</h3>
+                <p>New games are coming soon. Stay tuned!</p>
+            </div>
+
+        <% } %>
+
+        <div class="user-game-grid">
+
+            <% games.forEach((game, index) => { %>
+
+                <article class="user-game-card">
+
+                    <div class="user-game-icon">
+                        🎮
+                    </div>
+
+                    <span class="game-number">
+                        GAME #<%= index + 1 %>
+                    </span>
+
+                    <h3><%= game.name %></h3>
+
+                    <a href="<%= game.link %>"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="play-btn">
+                        Play Now →
+                    </a>
+
+                </article>
+
+            <% }) %>
+
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        <h3>Link<span>Galaxy</span></h3>
+        <p>One place. Unlimited gaming possibilities.</p>
+        <p>© 2026 LinkGalaxy. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>
