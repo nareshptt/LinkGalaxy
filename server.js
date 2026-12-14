@@ -4,7 +4,7 @@ require("dotenv").config();
 const express = require("express");
 const path = require("path");
 const mongoose = require("mongoose");
-const Game = require("./models/Game");
+const Game = require("./models/game");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
